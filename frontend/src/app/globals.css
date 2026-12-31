@@ -1,0 +1,126 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant phone (@media (max-width: 600px));
+
+@theme inline {
+    --font-heading: var(--font-body);
+    --font-sans: var(--font-body), system-ui, sans-serif;
+    --font-mono: var(--font-code), ui-monospace, monospace;
+    --color-rail: var(--rail);
+    --color-rail-ink: var(--rail-ink);
+    --color-good: var(--good);
+    --color-warn: var(--warn);
+    --color-bad: var(--bad);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* colours from docs/superpowers/wireframes/gui-v2.html */
+:root {
+  --bg: #f3f5f4; --panel: #fff; --ink: #14211f; --mute: #5d6b68; --line: #dbe2e0;
+  --rail: #10231f; --rail-ink: #a9bfba; --teal: #0b7a6b; --on-teal: #fff; --soft: #e0f2ee;
+  --good: #1f8a4c; --warn: #b86e00; --bad: #c23b32; --radius: 0.625rem; color-scheme: light dark;
+  --background: var(--bg); --foreground: var(--ink);
+  --card: var(--panel); --card-foreground: var(--ink);
+  --popover: var(--panel); --popover-foreground: var(--ink);
+  --primary: var(--teal); --primary-foreground: var(--on-teal);
+  --secondary: var(--soft); --secondary-foreground: var(--ink);
+  --muted: var(--soft); --muted-foreground: var(--mute);
+  --accent: var(--soft); --accent-foreground: var(--ink);
+  --destructive: var(--bad); --border: var(--line); --input: var(--line); --ring: var(--teal);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1413; --panel: #161e1d; --ink: #e6eeec; --mute: #93a4a0; --line: #293835;
+    --rail: #0a100f; --rail-ink: #8fa6a0; --teal: #3fc1ac; --on-teal: #06201b; --soft: #14332d;
+    --good: #53c483; --warn: #e3a14a; --bad: #f0796f;
+  }
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-background font-sans text-foreground; font-size: 15px; line-height: 1.55; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+}
+
+@layer components {
+  .opt { @apply my-2 flex w-full items-center gap-3.5 rounded-xl border bg-card px-4 py-3 text-left; }
+  .opt:disabled { cursor: default; }
+  .bub { @apply grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] border-muted-foreground font-mono text-[13px] font-semibold; }
+  .opt.sel { @apply border-primary bg-accent; }
+  .opt.sel .bub { @apply border-primary bg-primary text-primary-foreground; }
+  .opt.ok { @apply border-good; }
+  .opt.ok .bub { @apply border-good bg-good text-card; }
+  .opt.no { @apply border-bad; }
+  .opt.no .bub { @apply border-bad bg-bad text-card; }
+
+  .map { @apply grid grid-cols-5 gap-1.5; }
+  .map > * { @apply grid aspect-square place-items-center rounded-full border font-mono text-xs font-medium; }
+  .map > .done { @apply border-primary bg-primary text-primary-foreground; }
+  .map > .x { @apply border-bad bg-bad text-card; }
+  .map > .cur { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+  /* HTML from the seed data: notes, contexts, explanations */
+  .html { overflow-wrap: anywhere; }
+  .html :is(p, ul, ol, table, pre, details, .seq, .mx) { margin-block: 0.6em; }
+  .html > :first-child { margin-top: 0; }
+  .html > :last-child { margin-bottom: 0; }
+  .html ul { list-style: disc; padding-left: 1.4em; }
+  .html ol { list-style: decimal; padding-left: 1.4em; }
+  .html :is(h2, h3) { @apply mt-6 mb-2 text-base font-semibold; }
+  .html a { @apply text-primary underline; }
+  .html table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .html :is(td, th) { @apply border px-2.5 py-1 text-left; overflow-wrap: normal; }
+  .html pre { @apply overflow-x-auto rounded-[10px] bg-rail p-3.5 font-mono text-[13px]; color: #d7ece7; overflow-wrap: normal; }
+  .html code { @apply font-mono text-[0.9em]; }
+
+  .seq { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .seq b { font-size: 40px; }
+  .mx { display: grid; grid-template-columns: repeat(3, max-content); gap: 6px; place-items: center; }
+  .mx b { font-size: 40px; }
+  /* puzzles are drawn in dark ink, so they need a white tile in both themes */
+  :is(.seq, .mx, .opt) svg { border: 1px solid #ccd; border-radius: 6px; background: #fff; }
+  :is(.seq, .mx) svg { width: min(84px, 18vw); height: auto; }
+  .opt svg { width: min(70px, 15vw); height: auto; }
+}
+
+/* outside the layers so they beat the utility classes: a mock run hides the sidebar */
+body.run nav { display: none; }
+body.run main { margin: 0; }
+body.run .page { margin-inline: auto; }
+
+@media (max-width: 600px) {
+  :is(button, a[data-slot="button"], .chip) { min-height: 44px; }
+  /* table rows become two lines: name, then the other values */
+  .rows thead { display: none; }
+  .rows tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 10px 14px; }
+  .rows td { padding: 2px 0; }
+  .rows td:first-child { width: 100%; white-space: normal; }
+}
