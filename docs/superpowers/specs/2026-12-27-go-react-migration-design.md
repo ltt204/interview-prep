@@ -23,7 +23,7 @@ backend/
   migrations/  seed/  data/aptitude.db
 frontend/src/            pages/ components/ api/ lib/
 ```
-Calls go handler -> service -> repository only. Go uses net/http and modernc.org/sqlite (no C compiler). React uses TypeScript and Vite, with no router or state library.
+Calls go handler -> service -> repository only. Go uses net/http and modernc.org/sqlite (no C compiler). React uses Next.js (static export), TypeScript, Tailwind and shadcn/ui, with no state library (changed 2026-12-31).
 
 ## Data
 - `topics(id, name, group_name)`
@@ -57,7 +57,7 @@ The screens will be redesigned. That design is agreed separately before any scre
 
 ## Behaviour
 - Kept: instant feedback in training, timed sections, mistake review, personality profile, keyboard shortcuts.
-- Mocks: "Cognitive" (was Momo), "Personality + abstract" (was AlphaSphere), "Technical" and "Technical hard" (were GeoComply). Same counts and timings.
+- Mocks: "Cognitive" (was Momo), "Personality + abstract" (was AlphaSphere), "Technical" and "Technical hard" (were Acme). Same counts and timings.
 - "Technical" draws 22 technical and 3 numerical questions (25 in 10 min); the fixed share of 4 scenario questions is dropped. Questions from one scenario stay together.
 - Notes keep their text except company-specific parts.
 - The server listens on 127.0.0.1 and serves only the built frontend and /api.

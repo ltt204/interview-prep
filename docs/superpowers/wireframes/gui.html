@@ -1,0 +1,62 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aptitude prep wireframes</title>
+<meta name="claude:search" content="Low-fidelity wireframes of a self-study quiz app with a fixed sidebar and a grid or rows data view. Click through practice, notes, timed mock tests, results and stats screens. Grey boxes, one blue accent.">
+<style>
+/* layout: fixed sidebar + one content column; bottom bar on phones */
+:root{--bg:#fafafa;--panel:#fff;--ink:#222;--mute:#6b6f76;--line:#c9ccd1;--accent:#2456d6;--soft:#e8eefc;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16181c;--panel:#1e2126;--ink:#e8e9eb;--mute:#9aa0a8;--line:#444a53;--accent:#8aabff;--soft:#26314d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#16181c;--panel:#1e2126;--ink:#e8e9eb;--mute:#9aa0a8;--line:#444a53;--accent:#8aabff;--soft:#26314d;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:210px;border-right:1px solid var(--line);background:var(--panel);padding:16px 10px}
+nav b{display:block;padding:0 10px 12px}nav a{display:block;padding:8px 10px;border-radius:6px;color:inherit;text-decoration:none}nav a.sub{padding-left:26px;color:var(--mute)}nav a.on{background:var(--soft);color:var(--accent)}
+main{margin-left:210px;padding:20px 28px 40px;max-width:1100px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:20px 0 8px;color:var(--mute)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+button,.btn{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+.p,button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.data{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px;color:inherit;text-decoration:none;display:grid;gap:4px}
+.item span{color:var(--mute);font-variant-numeric:tabular-nums}.item span::before{content:attr(data-l) ": "}
+.rows .data{display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.rows .item{grid-template-columns:2fr 1fr 1fr 1fr;border:0;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
+.rows .item:last-child{border:0}.rows .item span::before{content:none}
+.cols{display:none}.rows .cols{display:grid;color:var(--mute);font-size:13px;font-weight:600}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px}.opt.sel{border-color:var(--accent);background:var(--soft)}
+.ph{height:10px;background:var(--line);border-radius:5px;margin:10px 0;opacity:.6}
+.note{border:1px dashed var(--line);border-radius:6px;padding:6px 10px;color:var(--mute);font-size:13px;margin-top:24px}
+.nums{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}.nums button{width:36px;padding:4px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--panel)}td,th{border:1px solid var(--line);padding:6px 10px;text-align:left}
+body.run nav{display:none}body.run main{margin:0 auto}
+@media(max-width:600px){
+nav{inset:auto 0 0 0;width:auto;display:flex;justify-content:space-around;border:0;border-top:1px solid var(--line);padding:6px}nav b,nav a.sub{display:none}
+main{margin:0;padding:16px 16px 80px}.data{grid-template-columns:1fr}.rows .item{grid-template-columns:repeat(3,auto);justify-content:start;column-gap:16px}.rows .item strong{grid-column:1/-1}.rows .cols{display:none}button,.btn{min-height:44px}}
+</style></head><body>
+<nav aria-label="Main"><b>Aptitude prep</b><a href="#practise">Practise</a><a class="sub" href="#practise">All</a><a class="sub" href="#technical">Technical</a><a class="sub" href="#aptitude">Aptitude</a><a class="sub" href="#other">Other</a><a href="#notes">Notes</a><a href="#mocks">Mock tests</a><a href="#stats">Stats</a></nav>
+<main id="m"></main>
+<script>
+const T=[['DevOps','Technical',88,'72%'],['Java','Technical',23,'65%'],['DSA','Technical',11,'80%'],['Networking','Technical',9,'not tried'],['System Design','Technical',9,'55%'],['Operating System','Technical',7,'not tried'],['AI/ML','Technical',6,'90%'],['Database','Technical',4,'75%'],['JavaScript/TypeScript','Technical',1,'not tried'],['Python','Technical',1,'not tried'],['Numerical','Aptitude',30,'60%'],['Verbal','Aptitude',30,'70%'],['Critical Thinking','Aptitude',32,'50%'],['Abstract','Aptitude','Generated','68%'],['Personality','Aptitude',60,'-'],['Security','Other',6,'not tried']];
+let rows=false;
+const toggle=()=>'<div role="group" aria-label="Layout"><button aria-pressed="'+!rows+'" data-v="0">Grid</button> <button aria-pressed="'+rows+'" data-v="1">Rows</button></div>';
+const view=(title,cols,list,extra)=>'<div class="'+(rows?'rows':'')+'"><div class="head"><h1>'+title+'</h1>'+toggle()+'</div>'+(extra||'')+'<div class="data"><div class="item cols">'+cols.map(c=>'<b>'+c+'</b>').join('')+'</div>'+list.map(r=>'<a class="item" href="'+r[0]+'"><strong>'+r[1]+'</strong>'+r.slice(2).map((v,i)=>'<span data-l="'+cols[i+1]+'">'+v+'</span>').join('')+'</a>').join('')+'</div></div>';
+const topics=g=>view(g||'All topics',['Topic','Group','Questions','Accuracy'],T.filter(t=>!g||t[1]==g).map(t=>['#setup',...t]))+'<p class="note">Counts are real practice-pool sizes. Accuracy figures are examples.</p>';
+const q=(extra)=>'<div class="box">A container keeps restarting. What do you check first?</div>'+['Its logs','The host CPU','The image size','DNS records'].map((o,i)=>'<button class="opt'+(extra===i?' sel':'')+'">'+(i+1)+'. '+o+'</button>').join('');
+const S={
+practise:()=>topics(),technical:()=>topics('Technical'),aptitude:()=>topics('Aptitude'),other:()=>topics('Other'),
+setup:()=>'<h1>DevOps</h1><div class="box"><h2>Questions</h2><button aria-pressed="true">10</button> <button>20</button> <button>50</button><h2>Difficulty</h2><button aria-pressed="true">Any</button> <button>Normal</button> <button>Hard</button><p><a class="btn p" href="#question">Start</a> <a class="btn" href="#practise">Cancel</a></p></div><p class="note">In the app this is a side panel over the topic list; a bottom sheet on phones.</p>',
+question:()=>'<div class="head"><h1>DevOps · 3 / 10</h1><a class="btn" href="#practise">Quit</a></div>'+q(0)+'<div class="box"><b>Correct.</b> Explanation of the answer.<p><a class="btn p" href="#score">Next</a></p></div>',
+score:()=>'<h1>DevOps</h1><div class="box"><h1>7 / 10</h1><p><a class="btn p" href="#question">Again</a> <a class="btn" href="#practise">Back to topics</a></p></div>',
+notes:()=>view('Notes',['Title','Topic'],[['#note','Docker for juniors','DevOps'],['#note','Terraform: the bare minimum','DevOps'],['#note','Technical basics','General'],['#note','Numerical reasoning','Numerical'],['#note','Verbal reasoning','Verbal']]),
+note:()=>'<div class="head"><h1>Docker for juniors</h1><a class="btn p" href="#setup">Practise this topic</a></div><a href="#notes">Back to notes</a><div class="box" style="max-width:68ch">'+'<div class="ph"></div><div class="ph"></div><div class="ph" style="width:60%"></div>'.repeat(4)+'</div>',
+mocks:()=>view('Mock tests',['Name','Sections','Questions','Minutes'],[['#intro','Cognitive',4,93,42],['#intro','Personality + abstract',2,65,20],['#intro','Technical',1,25,10],['#intro','Technical hard',1,20,10]]),
+intro:()=>'<h1>Section 1 of 4</h1><div class="box"><h2>Numerical</h2><p>12 questions · 10 minutes</p><a class="btn p" href="#run">Start section</a></div>',
+run:()=>'<div class="head"><b>Cognitive · Numerical</b><b>09:41</b><a class="btn" href="#mocks">Quit</a></div>'+q(1)+'<div class="nums">'+Array.from({length:12},(_,i)=>'<button'+(i==2?' aria-pressed="true"':'')+'>'+(i+1)+'</button>').join('')+'</div><button>Prev</button> <button>Next</button> <a class="btn p" href="#results">Finish section</a><p class="note">Sidebar is hidden while a mock runs.</p>',
+results:()=>'<div class="head"><h1>Results</h1><a class="btn" href="#mocks">Back to mocks</a></div><div class="box"><h2>Numerical: 9 / 12</h2><details open><summary>Question 2: your answer B, correct A</summary><p>Context, options and explanation.</p></details><details><summary>Question 7: no answer, correct D</summary></details></div><div class="box"><h2>Verbal: 15 / 15</h2>All correct</div>',
+stats:()=>view('Stats',['Topic','Group','Correct','Accuracy'],[['#setup','System Design','Technical','11 / 20','55%'],['#setup','Critical Thinking','Aptitude','16 / 32','50%'],['#setup','Java','Technical','26 / 40','65%'],['#setup','DevOps','Technical','72 / 100','72%']])+'<p class="note">Example figures. No history or trends: the API only has all-time totals.</p>'
+};
+const m=document.getElementById('m');
+function draw(){const k=S[location.hash.slice(1)]?location.hash.slice(1):'practise';m.innerHTML=S[k]();document.body.classList.toggle('run',k=='run'||k=='intro');
+document.querySelectorAll('nav a').forEach(a=>{const h=a.getAttribute('href').slice(1),g=['technical','aptitude','other'];a.classList.toggle('on',a.classList.contains('sub')?h==k:h==k||(h=='practise'&&['setup','question','score',...g].includes(k))||(h=='notes'&&k=='note')||(h=='mocks'&&['results'].includes(k)))})}
+m.onclick=e=>{const v=e.target.dataset.v;if(v!=null){rows=v=='1';draw()}};
+addEventListener('hashchange',draw);draw();
+</script></body></html>
