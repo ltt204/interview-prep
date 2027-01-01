@@ -16,7 +16,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Suspense>
           <Nav />
         </Suspense>
-        <main className="ml-[232px] phone:ml-0 phone:pb-[76px]">
+        <main className="ml-[232px] min-[601px]:peer-data-collapsed:ml-16 phone:ml-0 phone:pb-[76px]">
           <Suspense>{children}</Suspense>
         </main>
       </body>

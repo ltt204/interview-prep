@@ -31,7 +31,7 @@ const query = (params: Record<string, string | number | undefined>) => {
 export const getTopics = (signal?: AbortSignal) => get<Topic[]>('/api/topics', signal);
 
 /** Options arrive in source order: pass each question through prep() before showing it. */
-export const getQuestions = (p: { topic: string; n: number; difficulty?: Difficulty }, signal?: AbortSignal) =>
+export const getQuestions = (p: { topic: string; note?: string; n: number; difficulty?: Difficulty }, signal?: AbortSignal) =>
   get<Question[]>('/api/questions' + query(p), signal);
 
 /** n must be a multiple of 10. */

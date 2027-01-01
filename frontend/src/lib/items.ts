@@ -26,21 +26,15 @@ export const fromAbstract = (n: number): AbstractQuestion[] => generateAbstract(
 
 export interface Round {
   topic: string;
+  /** practise only the questions this note teaches */
+  note?: string;
   name: string;
   n: number;
   difficulty?: Difficulty;
 }
 
-export async function loadRound({ topic, n, difficulty }: Round): Promise<Item[]> {
+export async function loadRound({ topic, note, n, difficulty }: Round): Promise<Item[]> {
   if (topic === 'abstract') return fromAbstract(n);
   if (topic === 'personality') return fromPersonality(await getPersonality(n));
-  return fromQuestions(await getQuestions({ topic, n, difficulty }));
+  return fromQuestions(await getQuestions({ topic, note, n, difficulty }));
 }
-
-// the round being practised. Also kept in sessionStorage: after a rebuild, Next answers a navigation with a full page load
-export let current: (Round & { items: Item[] }) | undefined;
-export const setCurrent = (r: typeof current) => {
-  current = r;
-  sessionStorage.setItem('round', JSON.stringify(r));
-};
-export const savedRound = (): typeof current => JSON.parse(sessionStorage.getItem('round') ?? 'null') ?? undefined;

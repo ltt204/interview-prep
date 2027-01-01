@@ -1,5 +1,5 @@
 // Shapes from docs/superpowers/plans/2026-12-27-contract.md
-export type Group = 'momo' | 'technical' | 'aptitude' | 'other';
+export type Group = 'technical' | 'aptitude' | 'other';
 export type Difficulty = 'normal' | 'hard';
 
 export interface Topic {
@@ -36,6 +36,7 @@ export interface Note {
   topic: string | null;
   title: string;
   html: string;
+  questionCount: number;
 }
 
 export type SectionKind = 'questions' | 'personality' | 'abstract';

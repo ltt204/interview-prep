@@ -7,31 +7,29 @@ import { Banner, Heading, Hint, Html, Meter, Option, Page, PageHeader, Panel, Pr
 import { useKeys } from '@/components/hooks';
 import { ProfileTable } from '@/components/profile-table';
 import { Button } from '@/components/ui/button';
-import { current, loadRound, savedRound, setCurrent, type Item } from '@/lib/items';
+import { loadRound, type Item } from '@/lib/items';
 import { answerRow, LETTERS } from '@/lib/quiz';
+import { startRound, useHydrated, useStore } from '@/lib/store';
 import { cn } from '@/lib/utils';
 import { percent } from '@/lib/view';
 
 export default function Practice() {
   const router = useRouter();
-  const [round, setRound] = useState(current);
-  const [i, setI] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[]>([]);
+  const ready = useHydrated();
+  const round = useStore((s) => s.round);
+  const i = round?.i ?? 0;
+  const answers = round?.answers ?? [];
   const [unsaved, setUnsaved] = useState(false);
   const [againError, setAgainError] = useState('');
   const shownAt = useRef(0);
 
   useEffect(() => {
-    if (round) return;
-    // read after mount, so the first render matches the prerendered HTML
-    const saved = savedRound();
-    if (saved) setRound(saved);
-    else router.replace('/');
-  }, [round, router]);
+    if (ready && !round) router.replace('/');
+  }, [ready, round, router]);
   useEffect(() => {
     shownAt.current = Date.now();
     scrollTo(0, 0);
-  }, [i, round]);
+  }, [i, round?.items]);
 
   const items: Item[] = round?.items ?? [];
   const q = items[i];
@@ -40,19 +38,15 @@ export default function Practice() {
 
   function choose(k: number) {
     if (!q || chosen != null || k >= q.options.length) return;
-    setAnswers((a) => Object.assign([...a], { [i]: k }));
+    useStore.setState({ round: { ...round!, answers: Object.assign([...answers], { [i]: k }) } });
     if (!personality) postAnswers([answerRow('train', q, k, Math.round((Date.now() - shownAt.current) / 1000))]).catch(() => setUnsaved(true));
   }
-  const next = () => chosen != null && setI(i + 1);
+  const next = () => chosen != null && useStore.setState({ round: { ...round!, i: i + 1 } });
 
   async function again() {
     setAgainError('');
     try {
-      const fresh = { ...round!, items: await loadRound(round!) };
-      setCurrent(fresh);
-      setRound(fresh);
-      setI(0);
-      setAnswers([]);
+      startRound({ ...round!, items: await loadRound(round!) });
       setUnsaved(false);
     } catch (e) {
       setAgainError((e as Error).message);
@@ -67,7 +61,7 @@ export default function Practice() {
     return true;
   });
 
-  if (!round) return null;
+  if (!ready || !round) return null;
   const crumb = `Practise / ${round.name}`;
   const banner = unsaved && <Banner>Answer not saved. The round continues.</Banner>;
   const correct = items.filter((x, k) => answers[k] === x.answer).length;

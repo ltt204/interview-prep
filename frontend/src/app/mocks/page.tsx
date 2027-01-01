@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getMocks } from '@/api/client';
 import type { MockInfo } from '@/api/types';
+import { useEffect } from 'react';
+import { mockInProgress, useHydrated, useStore } from '@/lib/store';
 import { GRID, Hint, LayoutChoice, Loading, Page, PageHeader, Panel } from '@/components/common';
 import { useFetch, useRows } from '@/components/hooks';
 import { MockRun } from '@/components/mock-run';
@@ -22,6 +24,14 @@ function MockList() {
   const router = useRouter();
   const { data, error, retry } = useFetch(getMocks);
   const [rows] = useRows();
+  const ready = useHydrated();
+  const saved = useStore((s) => s.mock);
+  const resume = mockInProgress(saved) ? saved!.id : undefined;
+  // a finished or never started test is done with once the list is shown
+  useEffect(() => {
+    if (ready && !mockInProgress(useStore.getState().mock)) useStore.setState({ mock: undefined });
+  }, [ready]);
+  const verb = (m: MockInfo) => (m.id === resume ? 'Resume' : 'Start');
 
   return (
     <>
@@ -48,7 +58,7 @@ function MockList() {
                     <TableCell className="px-4 font-mono">{sum(m, 'minutes')}<span className="hidden phone:inline"> min</span></TableCell>
                     <TableCell className="px-4">
                       <Button variant="outline" size="lg" asChild>
-                        <Link href={href(m)} onClick={(e) => e.stopPropagation()}>Start</Link>
+                        <Link href={href(m)} onClick={(e) => e.stopPropagation()}>{verb(m)}</Link>
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -66,7 +76,7 @@ function MockList() {
                   <span><span className="font-mono text-[28px] font-semibold">{sum(m, 'minutes')}</span> min</span>
                   <Hint>{sum(m, 'n')} questions</Hint>
                 </div>
-                <Button size="lg" className="mt-auto" asChild><Link href={href(m)}>Start</Link></Button>
+                <Button size="lg" className="mt-auto" asChild><Link href={href(m)}>{verb(m)}</Link></Button>
               </Panel>
             ))}
           </div>

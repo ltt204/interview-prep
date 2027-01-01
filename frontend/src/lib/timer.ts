@@ -8,8 +8,7 @@ export const isLow = (ms: number) => ms < 60000;
  * Counts a mock section down against a wall-clock deadline, so a throttled tab cannot gain time.
  * onTick gets the milliseconds left, starting immediately; onExpire runs once. Returns a stop function.
  */
-export function startSectionTimer(minutes: number, onTick: (ms: number) => void, onExpire: () => void): () => void {
-  const deadline = Date.now() + minutes * 60000;
+export function startSectionTimer(deadline: number, onTick: (ms: number) => void, onExpire: () => void): () => void {
   let id: ReturnType<typeof setInterval> | undefined;
   const stop = () => clearInterval(id);
   const tick = () => {

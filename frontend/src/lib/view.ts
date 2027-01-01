@@ -2,16 +2,11 @@
 import type { Group, Note, Topic, TopicStat } from '../api/types';
 
 export const GROUPS: [Group, string][] = [
-  ['momo', 'MoMo'],
   ['technical', 'Technical'],
   ['aptitude', 'Aptitude'],
   ['other', 'Other'],
 ];
 export const groupName = (g: Group) => GROUPS.find(([k]) => k === g)![1];
-
-// MoMo practice sets share the notes of the general subject
-const NOTE_TOPICS: Record<string, string> = { 'momo-dsa': 'dsa', 'momo-database': 'database', 'momo-os': 'operating-system', 'momo-network': 'networking', 'momo-java': 'java' };
-export const noteTopic = (slug: string) => NOTE_TOPICS[slug] ?? slug;
 
 /** Notes list filter. topic: a slug, 'general' for notes with no topic, or null for all. Every word of q must be in the title or body. */
 export function filterNotes<T extends Pick<Note, 'topic' | 'title' | 'html'>>(notes: T[], topic: string | null, q: string): T[] {
@@ -23,6 +18,13 @@ export function filterNotes<T extends Pick<Note, 'topic' | 'title' | 'html'>>(no
     const text = `${n.title} ${n.html.replace(/<[^>]*>/g, ' ')}`.toLowerCase().replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
     return words.every((w) => text.includes(w));
   });
+}
+
+/** Where a note sits in its topic's reading order (the order the server sends). */
+export function noteOrder<T extends Pick<Note, 'id' | 'topic'>>(notes: T[], note: T) {
+  const same = notes.filter((n) => n.topic === note.topic);
+  const i = same.findIndex((n) => n.id === note.id);
+  return { n: i + 1, total: same.length, prev: same[i - 1], next: same[i + 1] };
 }
 
 export const percent = (correct: number, total: number) => (total ? Math.round((100 * correct) / total) : null);

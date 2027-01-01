@@ -15,7 +15,7 @@ describe('section timer', () => {
   it('counts down and expires once', () => {
     const tick = vi.fn();
     const expire = vi.fn();
-    startSectionTimer(1, tick, expire);
+    startSectionTimer(Date.now() + 60000, tick, expire);
     expect(tick).toHaveBeenLastCalledWith(60000);
     vi.advanceTimersByTime(120000);
     expect(tick).toHaveBeenLastCalledWith(0);
@@ -25,7 +25,7 @@ describe('section timer', () => {
 
   it('stops without expiring', () => {
     const expire = vi.fn();
-    startSectionTimer(1, () => {}, expire)();
+    startSectionTimer(Date.now() + 60000, () => {}, expire)();
     vi.advanceTimersByTime(120000);
     expect(expire).not.toHaveBeenCalled();
   });

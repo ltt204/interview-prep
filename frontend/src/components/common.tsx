@@ -78,12 +78,14 @@ export function Choice({ label, value, options, onChange }: {
 export function LayoutChoice() {
   const [rows, setRows] = useRows();
   return (
-    <Choice
-      label="Layout"
-      value={rows ? 'rows' : 'grid'}
-      options={[{ value: 'grid', label: 'Grid' }, { value: 'rows', label: 'Rows' }]}
-      onChange={(v) => setRows(v === 'rows')}
-    />
+    <div className="phone:hidden">
+      <Choice
+        label="Layout"
+        value={rows ? 'rows' : 'grid'}
+        options={[{ value: 'grid', label: 'Grid' }, { value: 'rows', label: 'Rows' }]}
+        onChange={(v) => setRows(v === 'rows')}
+      />
+    </div>
   );
 }
 

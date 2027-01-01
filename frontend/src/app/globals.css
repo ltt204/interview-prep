@@ -118,6 +118,8 @@ body.run .page { margin-inline: auto; }
 
 @media (max-width: 600px) {
   :is(button, a[data-slot="button"], .chip) { min-height: 44px; }
+  /* a pinned header eats too much of a phone screen; a mock run keeps it for the timer */
+  body:not(.run) main header { position: static; }
   /* table rows become two lines: name, then the other values */
   .rows thead { display: none; }
   .rows tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 10px 14px; }

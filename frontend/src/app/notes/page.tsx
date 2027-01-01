@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { getNotes, getTopics } from '@/api/client';
 import type { Note } from '@/api/types';
 import { Chip, GRID, Heading, Hint, Html, LayoutChoice, Loading, Page, PageHeader, Panel, SPLIT } from '@/components/common';
@@ -8,8 +9,10 @@ import { useFetch, useRows } from '@/components/hooks';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { loadRound } from '@/lib/items';
+import { startRound } from '@/lib/store';
 import { cn } from '@/lib/utils';
-import { filterNotes, GROUPS } from '@/lib/view';
+import { filterNotes, GROUPS, noteOrder } from '@/lib/view';
 
 const load = (signal: AbortSignal) => Promise.all([getNotes(undefined, signal), getTopics(signal)]);
 
@@ -23,6 +26,18 @@ export default function Notes() {
   const listed = params.has('list');
   const { data, error, retry } = useFetch(load);
   const [rows] = useRows();
+  const [startError, setStartError] = useState('');
+
+  async function practise(n: Note) {
+    setStartError('');
+    const round = { topic: n.topic ?? '', note: n.id, name: n.title, n: Math.min(n.questionCount, 100) };
+    try {
+      startRound({ ...round, items: await loadRound(round) });
+      router.push('/practice/');
+    } catch (e) {
+      setStartError((e as Error).message);
+    }
+  }
 
   const [all = [], topics = []] = data ?? [];
   const list = filterNotes(all, slug, q);
@@ -33,15 +48,26 @@ export default function Notes() {
   const note = id ? all.find((n) => n.id === id) : slug && !listed && list.length === 1 ? list[0] : undefined;
 
   if (note) {
+    const order = noteOrder(all, note);
     const headings = [...note.html.matchAll(/<h[23][^>]*>(.*?)<\/h[23]>/g)].map((m) => m[1]);
     return (
       <>
-        <PageHeader crumb={`Notes / ${name(note)}`} title={note.title}>
-          <Button size="lg" variant="outline" asChild><Link href="/notes/">All notes</Link></Button>
-          {topicOf(note) && <Button size="lg" asChild><Link href={`/?topic=${note.topic}`}>Practise this topic</Link></Button>}
+        <PageHeader crumb={<><Link href="/notes/" className="underline">Notes</Link> / {name(note)} · {order.n} of {order.total}</>} title={note.title}>
+          {order.prev && <Button size="lg" variant="outline" asChild><Link href={href(order.prev)} title={order.prev.title} aria-label="Previous chapter">‹ Prev</Link></Button>}
+          {order.next && <Button size="lg" variant="outline" asChild><Link href={href(order.next)} title={order.next.title} aria-label="Next chapter">Next ›</Link></Button>}
+          {note.questionCount > 0
+            ? <Button size="lg" onClick={() => practise(note)}>Practise ({note.questionCount})</Button>
+            : topicOf(note) && <Button size="lg" asChild><Link href={`/?topic=${note.topic}`}>Practise</Link></Button>}
         </PageHeader>
         <Page className={SPLIT}>
-          <article className="max-w-[68ch] min-w-0"><Html html={note.html} /></article>
+          <article className="max-w-[68ch] min-w-0">
+            <p role="status" className="text-bad">{startError}</p><Html html={note.html} />
+            {note.questionCount > 0 && topicOf(note) && <p className="mt-6"><Link href={`/?topic=${note.topic}`} className="text-primary underline">Practise the whole {name(note)} topic</Link></p>}
+            <nav aria-label="Notes in this topic" className="mt-8 flex flex-wrap justify-between gap-3">
+              {order!.prev ? <Button size="lg" variant="outline" className="h-auto max-w-full py-1.5 whitespace-normal phone:w-full" asChild><Link href={href(order!.prev)}>← Previous chapter: {order!.prev.title}</Link></Button> : <span />}
+              {order!.next && <Button size="lg" variant="outline" className="h-auto max-w-full py-1.5 whitespace-normal phone:w-full" asChild><Link href={href(order!.next)}>Next chapter: {order!.next.title} →</Link></Button>}
+            </nav>
+          </article>
           {headings.length > 0 && (
             <Panel className="max-[800px]:hidden">
               <b>On this page</b>
@@ -87,7 +113,7 @@ export default function Notes() {
       </PageHeader>
       <Page>
         {data && !error && (
-          <nav aria-label="Topic" className="mb-5 flex flex-wrap gap-2">
+          <nav aria-label="Topic" className="mb-5 flex flex-wrap gap-2 phone:flex-nowrap phone:overflow-x-auto phone:pb-1 phone:*:shrink-0">
             <Chip href={filterHref(null)} current={!slug}>All</Chip>
             {chips.map((t) => <Chip key={t.slug} href={filterHref(t.slug)} current={t.slug === slug}>{t.name}</Chip>)}
           </nav>
@@ -109,7 +135,7 @@ export default function Notes() {
                 {groups.flatMap((g) => g.notes).map((n) => (
                   <TableRow key={n.id} className="cursor-pointer" onClick={() => router.push(href(n))}>
                     <TableCell className="px-4 py-2.5 whitespace-normal">
-                      <Link href={href(n)} className="font-semibold" onClick={(e) => e.stopPropagation()}>{n.title}</Link>
+                      <Link href={href(n)} className="font-semibold" onClick={(e) => e.stopPropagation()}>{noteOrder(all, n).n}. {n.title}</Link>
                     </TableCell>
                     <TableCell className="px-4"><Badge variant="secondary">{name(n)}</Badge></TableCell>
                   </TableRow>
@@ -126,7 +152,7 @@ export default function Notes() {
                   <Link key={n.id} href={href(n)} className="rounded-xl">
                     <Panel className="h-full hover:border-primary">
                       <Badge variant="secondary">{name(n)}</Badge>
-                      <b className="text-base font-semibold">{n.title}</b>
+                      <b className="text-base font-semibold">{noteOrder(all, n).n}. {n.title}</b>
                     </Panel>
                   </Link>
                 ))}

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useHydrated, useStore } from '@/lib/store';
 
 /** Runs load on mount and whenever key changes; retry runs it again. */
 export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unknown = '') {
@@ -21,33 +22,26 @@ export function useFetch<T>(load: (signal: AbortSignal) => Promise<T>, key: unkn
   return { ...state, retry: () => setAttempt((a) => a + 1) };
 }
 
-const listeners = new Set<() => void>();
-const subscribe = (f: () => void) => {
-  listeners.add(f);
-  return () => void listeners.delete(f);
-};
-
-/** The Grid / Rows choice: one setting for every list, kept in localStorage. */
+/** The Grid / Rows choice: one setting for every list. */
 export function useRows() {
-  const rows = useSyncExternalStore(subscribe, () => localStorage.getItem('layout') === 'rows', () => false);
-  const setRows = (v: boolean) => {
-    localStorage.setItem('layout', v ? 'rows' : 'grid');
-    listeners.forEach((f) => f());
-  };
-  return [rows, setRows] as const;
+  useHydrated();
+  const rows = useStore((s) => s.rows);
+  return [rows, (v: boolean) => useStore.setState({ rows: v })] as const;
 }
 
-export function usePhone() {
+export function useMedia(query: string) {
   return useSyncExternalStore(
     (f) => {
-      const m = matchMedia('(max-width: 600px)');
+      const m = matchMedia(query);
       m.addEventListener('change', f);
       return () => m.removeEventListener('change', f);
     },
-    () => matchMedia('(max-width: 600px)').matches,
+    () => matchMedia(query).matches,
     () => false,
   );
 }
+
+export const usePhone = () => useMedia('(max-width: 600px)');
 
 /** Keyboard shortcuts. handle returns true when it used the key. */
 export function useKeys(handle: (key: string) => boolean | void) {

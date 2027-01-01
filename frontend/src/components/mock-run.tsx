@@ -7,51 +7,50 @@ import type { AnswerRow } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { fromAbstract, fromPersonality, fromQuestions, type Item } from '@/lib/items';
 import { answerRow, LETTERS } from '@/lib/quiz';
+import { mockInProgress, useHydrated, useStore, type MockSection, type SavedMock } from '@/lib/store';
 import { formatTime, isLow, startSectionTimer } from '@/lib/timer';
 import { cn } from '@/lib/utils';
-import { noteTopic, percent } from '@/lib/view';
+import { percent } from '@/lib/view';
 import { Banner, Heading, Hint, Html, Loading, Meter, Option, Page, PageHeader, Panel, Prompt, SPLIT } from './common';
 import { useFetch, useKeys } from './hooks';
 import { ProfileTable } from './profile-table';
 
-interface Section {
-  title: string;
-  minutes: number;
-  personality: boolean;
-  items: Item[];
-}
-
 /** Fetches the mock and fixes its option order and puzzles once, for the whole run. */
 async function loadMock(id: string, signal: AbortSignal) {
   const mock = await getMock(id, signal);
-  const sections: Section[] = mock.sections.map((s) => ({
+  const sections: MockSection[] = mock.sections.map((s) => ({
     title: s.title,
     minutes: s.minutes,
     personality: s.kind === 'personality',
     items: s.kind === 'abstract' ? fromAbstract(s.n) : s.kind === 'personality' ? fromPersonality(s.questions) : fromQuestions(s.questions),
   }));
-  return { name: mock.name, sections };
+  useStore.setState({
+    mock: { id, name: mock.name, sections, si: 0, qi: 0, running: false, deadline: 0, answers: sections.map((s) => s.items.map(() => null)), logged: false },
+  });
 }
 
 export function MockRun({ id }: { id: string }) {
-  const { data, error, retry } = useFetch((signal) => loadMock(id, signal), id);
-  if (!data || error)
-    return (
-      <Page>
-        <Loading error={error} retry={retry} />
-        <Button variant="outline" size="lg" className="mt-4" asChild><Link href="/mocks/">All tests</Link></Button>
-      </Page>
-    );
-  return <Run id={id} name={data.name} sections={data.sections} />;
+  const ready = useHydrated();
+  const mock = useStore((s) => (s.mock?.id === id ? s.mock : undefined));
+  if (!ready) return null;
+  return mock ? <Run mock={mock} /> : <NewMock id={id} />;
 }
 
-function Run({ id, name, sections }: { id: string; name: string; sections: Section[] }) {
+function NewMock({ id }: { id: string }) {
+  const { error, retry } = useFetch((signal) => loadMock(id, signal), id);
+  return (
+    <Page>
+      <Loading error={error} retry={retry} />
+      <Button variant="outline" size="lg" className="mt-4" asChild><Link href="/mocks/">All tests</Link></Button>
+    </Page>
+  );
+}
+
+function Run({ mock }: { mock: SavedMock }) {
+  const { id, name, sections, si, qi, running, deadline, answers, logged } = mock;
   const router = useRouter();
-  const [si, setSi] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [qi, setQi] = useState(0);
-  const [answers, setAnswers] = useState<(number | null)[][]>(() => sections.map((s) => s.items.map(() => null)));
-  const [left, setLeft] = useState(0);
+  const patch = (p: Partial<SavedMock>) => useStore.setState((s) => (s.mock?.id === id ? { mock: { ...s.mock, ...p } } : s));
+  const [left, setLeft] = useState(() => Math.max(0, deadline - Date.now()));
   const [sure, setSure] = useState(false);
   const [unsaved, setUnsaved] = useState<AnswerRow[] | null>(null);
 
@@ -60,26 +59,31 @@ function Run({ id, name, sections }: { id: string; name: string; sections: Secti
 
   const save = (rows: AnswerRow[]) => {
     setUnsaved(null);
-    if (rows.length) postAnswers(rows).catch(() => setUnsaved(rows));
+    if (!rows.length) return patch({ logged: true });
+    postAnswers(rows).then(() => patch({ logged: true }), () => setUnsaved(rows));
   };
 
   // log the whole mock once, when the last section ends
   useEffect(() => {
-    if (!done) return;
+    if (!done || logged) return;
     save(sections.flatMap((sec, a) => (sec.personality ? [] : sec.items.map((q, b) => answerRow('mock:' + id, q, answers[a][b])))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
 
   const finish = () => {
-    setRunning(false);
     setSure(false);
-    setQi(0);
-    setSi((x) => x + 1);
+    patch({ running: false, qi: 0, si: si + 1 });
+  };
+  const start = () => {
+    const end = Date.now() + s.minutes * 60000;
+    setLeft(s.minutes * 60000);
+    patch({ running: true, deadline: end });
   };
 
   useEffect(() => {
-    if (running) return startSectionTimer(sections[si].minutes, setLeft, finish);
-    // one timer per section run; finish only uses state setters
+    // after a reload an expired section finishes at once
+    if (running) return startSectionTimer(deadline, setLeft, finish);
+    // one timer per section run; finish reads nothing that changes within a section
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, si]);
 
@@ -90,26 +94,21 @@ function Run({ id, name, sections }: { id: string; name: string; sections: Secti
     return () => document.body.classList.remove('run');
   }, [done, si, running]);
 
-  const inProgress = !done && (running || si > 0);
-  useEffect(() => {
-    if (!inProgress) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    addEventListener('beforeunload', warn);
-    return () => removeEventListener('beforeunload', warn);
-  }, [inProgress]);
-
   const quit = () => {
-    if (!inProgress || confirm('Quit this test? Nothing will be saved.')) router.push('/mocks/');
+    if (mockInProgress(mock) && !confirm('Quit this test? Nothing will be saved.')) return;
+    // no longer in progress, so the list discards it
+    patch({ running: false, si: 0 });
+    router.push('/mocks/');
   };
 
   const q = running ? s.items[qi] : undefined;
   const choose = (k: number) => {
     if (!q || k >= q.options.length) return;
-    setAnswers((a) => a.map((row, i) => (i === si ? Object.assign([...row], { [qi]: k }) : row)));
+    patch({ answers: answers.map((row, i) => (i === si ? Object.assign([...row], { [qi]: k }) : row)) });
     setSure(false);
   };
   const go = (k: number) => {
-    setQi(Math.min(Math.max(k, 0), s.items.length - 1));
+    patch({ qi: Math.min(Math.max(k, 0), s.items.length - 1) });
     setSure(false);
   };
   const pressFinish = () => (sure ? finish() : setSure(true));
@@ -118,7 +117,7 @@ function Run({ id, name, sections }: { id: string; name: string; sections: Secti
     if (done) return;
     if (!running) {
       if (key !== 'Enter') return;
-      setRunning(true);
+      start();
     } else if (/^[1-5]$/.test(key)) choose(Number(key) - 1);
     else if (key === ' ' || key === 'ArrowRight') go(qi + 1);
     else if (key === 'ArrowLeft') go(qi - 1);
@@ -145,10 +144,7 @@ function Run({ id, name, sections }: { id: string; name: string; sections: Secti
             {s.personality && <Hint>There are no right answers. Be honest and consistent.</Hint>}
             <Hint>The timer starts when you press Start. A finished section cannot be reopened.</Hint>
             <NotesLink items={s.items} />
-            <Button size="lg" onClick={() => {
-              setLeft(s.minutes * 60000);
-              setRunning(true);
-            }}>Start section (Enter)</Button>
+            <Button size="lg" onClick={start}>Start section (Enter)</Button>
           </Panel>
         </Page>
       </>
@@ -199,7 +195,7 @@ function Run({ id, name, sections }: { id: string; name: string; sections: Secti
 
 function Results({ name, sections, answers, unsaved, retry }: {
   name: string;
-  sections: Section[];
+  sections: MockSection[];
   answers: (number | null)[][];
   unsaved: AnswerRow[] | null;
   retry: (rows: AnswerRow[]) => void;
@@ -249,13 +245,15 @@ function Results({ name, sections, answers, unsaved, retry }: {
   );
 }
 
+const NOTED = new Set(['dsa', 'java', 'database', 'operating-system', 'networking']);
+
 // new tab, so the run or the review is not lost
 function NotesLink({ items }: { items: Item[] }) {
   const topic = items[0]?.topic;
-  if (!topic?.startsWith('momo-') || topic === 'momo-java') return null;
+  if (!topic || !NOTED.has(topic)) return null;
   return (
     <p className="my-2">
-      <Link href={`/notes/?topic=${noteTopic(topic)}`} target="_blank" className="underline">Read notes for this subject</Link>
+      <Link href={`/notes/?topic=${topic}`} target="_blank" className="underline">Read notes for this subject</Link>
     </p>
   );
 }

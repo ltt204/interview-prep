@@ -9,7 +9,7 @@ import { Setup } from '@/components/setup';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { GROUPS, groupName, noteTopic, percent } from '@/lib/view';
+import { GROUPS, groupName, percent } from '@/lib/view';
 
 const load = (signal: AbortSignal) => Promise.all([getTopics(signal), getStats(signal), getNotes(undefined, signal)]);
 
@@ -27,7 +27,7 @@ export default function Practise() {
     const s = stats.find((x) => x.topic === t.slug);
     return t.slug === 'personality' || !s ? null : percent(s.correct, s.total);
   };
-  const hasNotes = (t: Topic) => notes.some((n) => n.topic === noteTopic(t.slug));
+  const hasNotes = (t: Topic) => notes.some((n) => n.topic === t.slug);
   const href = (t?: Topic) => {
     const q = new URLSearchParams({ ...(group && { group }), ...(t && { topic: t.slug }) }).toString();
     return q ? `/?${q}` : '/';

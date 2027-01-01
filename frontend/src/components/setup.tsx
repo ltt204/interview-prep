@@ -5,8 +5,9 @@ import { useState } from 'react';
 import type { Difficulty, Topic } from '@/api/types';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
-import { loadRound, setCurrent } from '@/lib/items';
-import { countChoices, groupName, noteTopic } from '@/lib/view';
+import { loadRound } from '@/lib/items';
+import { startRound } from '@/lib/store';
+import { countChoices, groupName } from '@/lib/view';
 import { Accuracy, Choice, Heading, Meter } from './common';
 import { usePhone } from './hooks';
 
@@ -28,7 +29,7 @@ export function Setup({ topic, accuracy, hasNotes, onClose }: { topic: Topic; ac
       const items = await loadRound(round);
       if (!items.length) setMessage(`No ${round.difficulty ?? ''} questions in this topic`);
       else {
-        setCurrent({ ...round, items });
+        startRound({ ...round, items });
         router.push('/practice/');
       }
     } catch (e) {
@@ -73,7 +74,7 @@ export function Setup({ topic, accuracy, hasNotes, onClose }: { topic: Topic; ac
         {hasNotes && (
           <p className="mt-3">
             <Button asChild variant="outline" size="lg">
-              <Link href={`/notes/?topic=${noteTopic(topic.slug)}`}>Read notes first</Link>
+              <Link href={`/notes/?topic=${topic.slug}`}>Read notes first</Link>
             </Button>
           </p>
         )}
