@@ -40,7 +40,7 @@ Starts after the migration and the new screens. Each release is usable alone.
 4. "Review or keep learning" and progress.
 
 ## Not in version 1
-Typed-answer grading, formula rendering, file uploads, multiple users, autonomous research runs, Notion sync.
+Typed-answer grading, formula rendering, file uploads, multiple users, autoniomous research runs, Notion sync.
 
 ## Success
 After one week you can review a topic in under 5 minutes, and you answer more of it correctly than on the first try.
