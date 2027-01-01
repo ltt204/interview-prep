@@ -5488,7 +5488,8 @@
    ],
    "ans": 0,
    "why": "The outer loop runs n times and j doubles, so the inner loop runs about log n times.",
-   "ctx": "<pre>for (int i = 0; i &lt; n; i++)\n    for (int j = 1; j &lt; n; j *= 2)\n        count++;</pre>"
+   "ctx": "<pre>for (int i = 0; i &lt; n; i++)\n    for (int j = 1; j &lt; n; j *= 2)\n        count++;</pre>",
+   "note": "momo_dsa_complexity"
   },
   {
    "text": "Time complexity of this loop?",
@@ -5500,7 +5501,8 @@
    ],
    "ans": 0,
    "why": "The inner work totals 1 + 2 + 4 + ... &lt; 2n.",
-   "ctx": "<pre>for (int i = 1; i &lt; n; i *= 2)\n    for (int j = 0; j &lt; i; j++)\n        count++;</pre>"
+   "ctx": "<pre>for (int i = 1; i &lt; n; i *= 2)\n    for (int j = 0; j &lt; i; j++)\n        count++;</pre>",
+   "note": "momo_dsa_complexity"
   },
   {
    "text": "What does f(5) return?",
@@ -5512,7 +5514,8 @@
    ],
    "ans": 0,
    "why": "This is Fibonacci with f(0)=0, f(1)=1: 0 1 1 2 3 5. f(5)=5.",
-   "ctx": "<pre>int f(int n) { return n &lt; 2 ? n : f(n-1) + f(n-2); }</pre>"
+   "ctx": "<pre>int f(int n) { return n &lt; 2 ? n : f(n-1) + f(n-2); }</pre>",
+   "note": "momo_dsa_recursion"
   },
   {
    "text": "Which structure fits 'check that brackets are balanced'?",
@@ -5524,7 +5527,8 @@
    ],
    "ans": 0,
    "why": "The last bracket opened must be closed first: last in, first out.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_linear"
   },
   {
    "text": "Which structure does breadth-first search use?",
@@ -5536,7 +5540,8 @@
    ],
    "ans": 0,
    "why": "A queue processes nodes level by level.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_graphs"
   },
   {
    "text": "Shortest path in an unweighted graph is found with:",
@@ -5548,7 +5553,8 @@
    ],
    "ans": 0,
    "why": "BFS reaches each node first by the fewest edges.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_graphs"
   },
   {
    "text": "Best average time to find the k-th largest of n items with a heap of size k?",
@@ -5560,7 +5566,8 @@
    ],
    "ans": 0,
    "why": "Each of n items costs at most one push/pop in a heap of size k.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_heaps"
   },
   {
    "text": "Worst-case time of quicksort?",
@@ -5572,7 +5579,8 @@
    ],
    "ans": 0,
    "why": "A bad pivot each time splits off only one element.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_sorting"
   },
   {
    "text": "Which sort is stable and O(n log n) in the worst case?",
@@ -5584,7 +5592,8 @@
    ],
    "ans": 0,
    "why": "Merge sort keeps the order of equal items.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_sorting"
   },
   {
    "text": "In-order traversal of a binary search tree gives:",
@@ -5596,7 +5605,8 @@
    ],
    "ans": 0,
    "why": "Left, node, right visits smaller keys first.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_trees"
   },
   {
    "text": "Find two numbers that sum to a target in an unsorted array. Best time?",
@@ -5608,7 +5618,8 @@
    ],
    "ans": 0,
    "why": "Store seen values; look up target - x for each x.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_hashing"
   },
   {
    "text": "Longest substring without repeating characters is usually solved with:",
@@ -5620,7 +5631,8 @@
    ],
    "ans": 0,
    "why": "Grow the right end, move the left end past a repeat.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_twoptr"
   },
   {
    "text": "Appending to an ArrayList is amortised:",
@@ -5632,7 +5644,8 @@
    ],
    "ans": 0,
    "why": "A resize costs O(n) but happens rarely.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_arrays"
   },
   {
    "text": "Getting element i of a LinkedList costs:",
@@ -5644,7 +5657,8 @@
    ],
    "ans": 0,
    "why": "It walks node by node.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_linear"
   },
   {
    "text": "Which structure gives O(1) get and put for an LRU cache?",
@@ -5656,7 +5670,8 @@
    ],
    "ans": 0,
    "why": "The map finds the node, the list keeps the usage order.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_hashing"
   },
   {
    "text": "Binary search needs the input to be:",
@@ -5668,7 +5683,8 @@
    ],
    "ans": 0,
    "why": "It discards half based on order.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_sorting"
   },
   {
    "text": "Worst-case lookup in an unbalanced binary search tree:",
@@ -5680,7 +5696,8 @@
    ],
    "ans": 0,
    "why": "Inserting sorted keys makes a chain.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_trees"
   },
   {
    "text": "Dynamic programming helps when a problem has:",
@@ -5692,7 +5709,8 @@
    ],
    "ans": 0,
    "why": "Store each subproblem result once.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_dsa_dpgreedy"
   },
   {
    "text": "What is the time complexity of work(n)?",
@@ -6658,7 +6676,8 @@
    ],
    "ans": 0,
    "why": "== compares references; equals compares content.",
-   "ctx": "<pre>String a = new String(\"momo\"), b = new String(\"momo\");\nSystem.out.println((a == b) + \" \" + a.equals(b));</pre>"
+   "ctx": "<pre>String a = new String(\"momo\"), b = new String(\"momo\");\nSystem.out.println((a == b) + \" \" + a.equals(b));</pre>",
+   "note": "momo_java_equality"
   },
   {
    "text": "What does this print?",
@@ -6670,7 +6689,8 @@
    ],
    "ans": 0,
    "why": "Method calls are chosen by the object's real class at run time.",
-   "ctx": "<pre>class A { String who() { return \"A\"; } }\nclass B extends A { @Override String who() { return \"B\"; } }\n\nA x = new B();\nSystem.out.println(x.who());</pre>"
+   "ctx": "<pre>class A { String who() { return \"A\"; } }\nclass B extends A { @Override String who() { return \"B\"; } }\n\nA x = new B();\nSystem.out.println(x.who());</pre>",
+   "note": "momo_java_oop"
   },
   {
    "text": "What does this print?",
@@ -6682,7 +6702,8 @@
    ],
    "ans": 0,
    "why": "Integer caches -128 to 127; beyond that == compares two different objects.",
-   "ctx": "<pre>Integer a = 127, b = 127, c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));</pre>"
+   "ctx": "<pre>Integer a = 127, b = 127, c = 128, d = 128;\nSystem.out.println((a == b) + \" \" + (c == d));</pre>",
+   "note": "momo_java_equality"
   },
   {
    "text": "What does this print?",
@@ -6694,7 +6715,8 @@
    ],
    "ans": 0,
    "why": "The record gets equals and hashCode from its fields, so the set keeps one.",
-   "ctx": "<pre>record P(int x) {}\nvar s = new HashSet&lt;P&gt;();\ns.add(new P(1));\ns.add(new P(1));\nSystem.out.println(s.size());</pre>"
+   "ctx": "<pre>record P(int x) {}\nvar s = new HashSet&lt;P&gt;();\ns.add(new P(1));\ns.add(new P(1));\nSystem.out.println(s.size());</pre>",
+   "note": "momo_java_equality"
   },
   {
    "text": "A class overrides equals but not hashCode. What breaks?",
@@ -6706,7 +6728,8 @@
    ],
    "ans": 0,
    "why": "Equal objects must have equal hash codes.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_equality"
   },
   {
    "text": "Overloading versus overriding:",
@@ -6718,7 +6741,8 @@
    ],
    "ans": 0,
    "why": "Overload uses declared argument types; override uses the object's class.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_oop"
   },
   {
    "text": "A key difference between an interface and an abstract class in Java:",
@@ -6730,7 +6754,8 @@
    ],
    "ans": 0,
    "why": "Interfaces have no instance state; default methods have bodies.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_oop"
   },
   {
    "text": "Which OOP idea is 'private fields with controlled methods'?",
@@ -6742,7 +6767,8 @@
    ],
    "ans": 0,
    "why": "The object protects its own invariants.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_oop"
   },
   {
    "text": "'Depend on an interface, not a concrete class' is which SOLID principle?",
@@ -6754,7 +6780,8 @@
    ],
    "ans": 0,
    "why": "DIP is about what you depend on; dependency injection is how it arrives.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_oop"
   },
   {
    "text": "ThreadPoolExecutor with all core threads busy gets a new task. What happens first?",
@@ -6766,7 +6793,8 @@
    ],
    "ans": 0,
    "why": "Order: core threads, queue, extra threads up to max, reject.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_concurrency"
   },
   {
    "text": "Two threads run count++ on a shared int. Why can updates be lost?",
@@ -6778,7 +6806,8 @@
    ],
    "ans": 0,
    "why": "Use AtomicInteger or a lock.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_java_concurrency"
   },
   {
    "text": "What does this print?",
@@ -7898,7 +7927,8 @@
    ],
    "ans": 0,
    "why": "WHERE filters rows before grouping.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_query"
   },
   {
    "text": "LEFT JOIN returns:",
@@ -7910,7 +7940,8 @@
    ],
    "ans": 0,
    "why": "Unmatched left rows are kept.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_joins"
   },
   {
    "text": "An index mainly trades:",
@@ -7922,7 +7953,8 @@
    ],
    "ans": 0,
    "why": "Every insert and update must maintain the index.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_indexes"
   },
   {
    "text": "An index on (user_id, created_at) helps least with:",
@@ -7934,7 +7966,8 @@
    ],
    "ans": 0,
    "why": "The leftmost column is missing.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_indexes"
   },
   {
    "text": "The A in ACID means:",
@@ -7946,7 +7979,8 @@
    ],
    "ans": 0,
    "why": "Surviving a crash is durability.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_isolation"
   },
   {
    "text": "Two requests read balance 100 and each writes 100 - 30. Which fix works?",
@@ -7958,7 +7992,8 @@
    ],
    "ans": 0,
    "why": "The database applies the change atomically on the current row.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_locking"
   },
   {
    "text": "A payment request may be retried by the client. What prevents charging twice?",
@@ -7970,7 +8005,8 @@
    ],
    "ans": 0,
    "why": "The second request with the same key returns the first result.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_retry"
   },
   {
    "text": "A primary key is:",
@@ -7982,7 +8018,8 @@
    ],
    "ans": 0,
    "why": "It identifies each row.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_normalisation"
   },
   {
    "text": "Two transactions lock rows A then B, and B then A. What does the database do?",
@@ -7994,7 +8031,8 @@
    ],
    "ans": 0,
    "why": "The aborted one should be retried.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_locking"
   },
   {
    "text": "In a read committed transaction, the same SELECT run twice:",
@@ -8006,7 +8044,8 @@
    ],
    "ans": 0,
    "why": "That is a non-repeatable read.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_isolation"
   },
   {
    "text": "WHERE lower(email) = ? does not use a plain index on email because:",
@@ -8018,7 +8057,8 @@
    ],
    "ans": 0,
    "why": "Index the expression instead.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_indexes"
   },
   {
    "text": "COUNT(*) versus COUNT(col):",
@@ -8030,7 +8070,8 @@
    ],
    "ans": 0,
    "why": "Distinct needs COUNT(DISTINCT col).",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_null"
   },
   {
    "text": "Normalising a schema mainly reduces:",
@@ -8042,7 +8083,8 @@
    ],
    "ans": 0,
    "why": "Each fact is stored once; reads may need more joins.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_normalisation"
   },
   {
    "text": "Which statement removes duplicate rows from a result?",
@@ -8054,7 +8096,8 @@
    ],
    "ans": 0,
    "why": "DISTINCT keeps one copy of each row.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_query"
   },
   {
    "text": "A foreign key ensures:",
@@ -8066,7 +8109,8 @@
    ],
    "ans": 0,
    "why": "This is referential integrity.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_normalisation"
   },
   {
    "text": "The N+1 query problem is:",
@@ -8078,7 +8122,8 @@
    ],
    "ans": 0,
    "why": "Fetch the related rows in one query instead.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_joins"
   },
   {
    "text": "Which tool shows how the database will run a query?",
@@ -8090,7 +8135,8 @@
    ],
    "ans": 0,
    "why": "It shows the query plan, such as index or full scan.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_db_plans"
   },
   {
    "text": "How many rows does this query return?",
@@ -9112,7 +9158,8 @@
    ],
    "ans": 0,
    "why": "Each thread has its own stack and registers.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "A deadlock needs all of these except:",
@@ -9124,7 +9171,8 @@
    ],
    "ans": 0,
    "why": "It needs no preemption.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n4"
   },
   {
    "text": "Simple way to prevent deadlock between two locks?",
@@ -9136,7 +9184,8 @@
    ],
    "ans": 0,
    "why": "A fixed order removes circular wait.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n4"
   },
   {
    "text": "What is the difference between a process and a thread?",
@@ -9148,7 +9197,8 @@
    ],
    "ans": 0,
    "why": "Isolation is what a process adds.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "What happens in a context switch?",
@@ -9160,7 +9210,8 @@
    ],
    "ans": 0,
    "why": "It costs time, so very many busy threads slow things down.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "Virtual memory lets each process:",
@@ -9172,7 +9223,8 @@
    ],
    "ans": 0,
    "why": "Page tables do the mapping.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n2"
   },
   {
    "text": "A page fault happens when:",
@@ -9184,7 +9236,8 @@
    ],
    "ans": 0,
    "why": "The OS loads or maps the page, then the instruction runs again.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n3"
   },
   {
    "text": "For a mostly waiting (I/O-bound) service on 4 cores, the pool size should usually be:",
@@ -9196,7 +9249,8 @@
    ],
    "ans": 0,
    "why": "A waiting thread uses no CPU, so more threads can share the cores.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "A mutex differs from a semaphore with 3 permits because:",
@@ -9208,7 +9262,8 @@
    ],
    "ans": 0,
    "why": "A semaphore counts permits.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n4"
   },
   {
    "text": "Which memory do local variables of a method use in Java?",
@@ -9220,7 +9275,8 @@
    ],
    "ans": 0,
    "why": "Objects they point to live on the heap.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n3"
   },
   {
    "text": "Starvation means:",
@@ -9232,7 +9288,8 @@
    ],
    "ans": 0,
    "why": "Unlike deadlock, the system as a whole still progresses.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n4"
   },
   {
    "text": "Which is usually cheapest to create?",
@@ -9244,7 +9301,8 @@
    ],
    "ans": 0,
    "why": "A thread reuses its process's memory.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "Excessive paging that leaves little time for real work is called:",
@@ -9256,7 +9314,8 @@
    ],
    "ans": 0,
    "why": "Memory is too small for the active pages.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n3"
   },
   {
    "text": "Round-robin scheduling:",
@@ -9268,7 +9327,8 @@
    ],
    "ans": 0,
    "why": "It is preemptive and fair.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_os_n"
   },
   {
    "text": "A thread is blocked reading from a socket. Data arrives. What state does it enter next?",
@@ -10234,7 +10294,8 @@
    ],
    "ans": 0,
    "why": "TCP acknowledges and retransmits.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_udp"
   },
   {
    "text": "Which HTTP method is not idempotent by definition?",
@@ -10246,7 +10307,8 @@
    ],
    "ans": 0,
    "why": "Repeating a POST may create duplicates.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_methods"
   },
   {
    "text": "HTTP 401 versus 403:",
@@ -10258,7 +10320,8 @@
    ],
    "ans": 0,
    "why": "Authentication comes before authorisation.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_methods"
   },
   {
    "text": "A cache with a TTL can return:",
@@ -10270,7 +10333,8 @@
    ],
    "ans": 0,
    "why": "The database may change after the value was cached.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_caching"
   },
   {
    "text": "First step when you type a URL and press Enter (nothing cached)?",
@@ -10282,7 +10346,8 @@
    ],
    "ans": 0,
    "why": "The IP address is needed before connecting.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_dns"
   },
   {
    "text": "The TCP three-way handshake is:",
@@ -10294,7 +10359,8 @@
    ],
    "ans": 0,
    "why": "Both sides agree on starting sequence numbers.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_tcp"
   },
   {
    "text": "What does DNS do?",
@@ -10306,7 +10372,8 @@
    ],
    "ans": 0,
    "why": "It is looked up before connecting.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_dns"
   },
   {
    "text": "What does TLS add to HTTP?",
@@ -10318,7 +10385,8 @@
    ],
    "ans": 0,
    "why": "HTTPS is HTTP over TLS. TCP already handles delivery.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_tls"
   },
   {
    "text": "A port number identifies:",
@@ -10330,7 +10398,8 @@
    ],
    "ans": 0,
    "why": "The IP finds the host, the port finds the program.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_tcp"
   },
   {
    "text": "Status 502 Bad Gateway usually means:",
@@ -10342,7 +10411,8 @@
    ],
    "ans": 0,
    "why": "Look at the upstream server.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_methods"
   },
   {
    "text": "Which pair suits a live video call best, and why?",
@@ -10354,7 +10424,8 @@
    ],
    "ans": 0,
    "why": "Retransmission adds delay.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_udp"
   },
   {
    "text": "A load balancer mainly:",
@@ -10366,7 +10437,8 @@
    ],
    "ans": 0,
    "why": "It also avoids unhealthy servers.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_lb"
   },
   {
    "text": "HTTP is stateless, so a login is usually remembered by:",
@@ -10378,7 +10450,8 @@
    ],
    "ans": 0,
    "why": "Each request carries the proof.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_auth"
   },
   {
    "text": "WebSocket is useful when:",
@@ -10390,7 +10463,8 @@
    ],
    "ans": 0,
    "why": "Either side can send at any time.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_websocket"
   },
   {
    "text": "HTTP 429 means:",
@@ -10402,7 +10476,8 @@
    ],
    "ans": 0,
    "why": "The client is being rate limited.",
-   "ctx": ""
+   "ctx": "",
+   "note": "momo_net_methods"
   },
   {
    "text": "Which layer of the TCP/IP model uses port numbers to deliver data to the right program?",
