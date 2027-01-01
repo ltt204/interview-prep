@@ -53,6 +53,18 @@ func (s *Service) topic(slug string) (model.Topic, error) {
 	return all[i], nil
 }
 
+// NoteQuestions returns up to n random practice questions taught by a note.
+func (s *Service) NoteQuestions(note string, n int) ([]any, error) {
+	if n < 1 || n > 100 {
+		return nil, invalid("n must be 1..100")
+	}
+	qs, err := s.repo.NoteQuestions(note)
+	if err != nil {
+		return nil, err
+	}
+	return anys(group(sample(qs, n))), nil
+}
+
 // Questions returns up to n random practice questions (or personality items) of a topic.
 func (s *Service) Questions(topic string, n int, difficulty string) ([]any, error) {
 	if topic == "" {

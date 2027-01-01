@@ -43,7 +43,7 @@ func setup(t *testing.T) (http.Handler, *repository.Repo, model.Data) {
 	write(t, filepath.Join(dir, "questions.json"), `{"learn":[],"personality":`+list(pers...)+`,
 		"numerical":`+list(q("n1", ""))+`,
 		"docker":`+list(q("d1", ""))+`,
-		"momo_dsa":`+list(q("md", ""))+`,
+		"momo_dsa":`+list(strings.Replace(q("md", ""), "{", `{"note":"s",`, 1))+`,
 		"platform_company":`+list(q("c1", ""))+`,
 		"platform_tech":`+list(q("t1", "s"), q("t2", ""), q("t3", "s"), q("gone", ""))+`,
 		"mock":{"platform_company":[],"platform_tech":`+list(q("m1", ""))+`,"platform_hard":`+list(q("h1", ""))+`,"numerical":`+list(q("mn", ""))+`}}`)
@@ -119,16 +119,22 @@ func TestReads(t *testing.T) {
 	for _, x := range get[[]model.Topic](t, h, "/api/topics") {
 		slugs = append(slugs, fmt.Sprintf("%s:%d", x.Slug, x.QuestionCount))
 	}
-	if got := strings.Join(slugs, " "); got != "dsa:3 devops:1 numerical:1 abstract:0 personality:40 momo-dsa:1" {
+	if got := strings.Join(slugs, " "); got != "dsa:4 devops:1 numerical:1 abstract:0 personality:40" {
 		t.Fatal(got)
 	}
 
 	for range 20 {
 		qs := get[[]model.Question](t, h, "/api/questions?topic=dsa&n=100")
-		a := strings.Join([]string{qs[0].Context, qs[1].Context, qs[2].Context}, "|")
-		if len(qs) != 3 || a == "s||s" {
+		a := strings.Join([]string{qs[0].Context, qs[1].Context, qs[2].Context, qs[3].Context}, "|")
+		if len(qs) != 4 || !strings.Contains(a, "s|s") {
 			t.Fatal("context split", a)
 		}
+	}
+	if qs := get[[]model.Question](t, h, "/api/questions?note=s&n=10"); len(qs) != 1 || qs[0].Text != "md" {
+		t.Fatal("note questions", qs)
+	}
+	if n := get[[]model.Note](t, h, "/api/notes"); n[0].QuestionCount != 1 || n[1].QuestionCount != 0 {
+		t.Fatal("note counts", n)
 	}
 	items := get[[]model.PersonalityItem](t, h, "/api/questions?topic=personality&n=20")
 	count := map[string]int{}
@@ -153,8 +159,8 @@ func TestReads(t *testing.T) {
 		t.Fatal(body)
 	}
 
-	if s := get[model.Mock](t, h, "/api/mocks/momo-technical").Sections; len(s) != 4 || len(s[0].Questions) != 1 {
-		t.Fatal(s) // the one practice momo-dsa question
+	if s := get[model.Mock](t, h, "/api/mocks/momo-technical").Sections; len(s) != 4 || len(s[0].Questions) != 4 {
+		t.Fatal(s) // every practice dsa question
 	}
 
 	// mock personality items have the same shape as practice ones

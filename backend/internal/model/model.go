@@ -20,6 +20,7 @@ type Question struct {
 	Explanation string   `json:"explanation"`
 	FixedOrder  bool     `json:"fixedOrder"`
 	Pool        string   `json:"-"`
+	Note        string   `json:"-"`
 }
 
 type PersonalityItem struct {
@@ -35,6 +36,8 @@ type Note struct {
 	Topic *string `json:"topic"`
 	Title string  `json:"title"`
 	HTML  string  `json:"html"`
+	// practice questions this note teaches
+	QuestionCount int `json:"questionCount"`
 }
 
 type Section struct {

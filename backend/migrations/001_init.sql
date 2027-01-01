@@ -15,6 +15,11 @@ CREATE TABLE IF NOT EXISTS questions (
   explanation TEXT NOT NULL,
   fixed_order INTEGER NOT NULL
 );
+-- which note teaches a question; a separate table so that existing databases get it too
+CREATE TABLE IF NOT EXISTS question_notes (
+  question_id INTEGER PRIMARY KEY REFERENCES questions(id) ON DELETE CASCADE,
+  note_id TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS personality_items (
   id INTEGER PRIMARY KEY,
   text TEXT NOT NULL,
@@ -56,9 +61,4 @@ INSERT OR IGNORE INTO topics (id, name, group_name) VALUES
   ('abstract','Abstract Reasoning','aptitude'),
   ('critical-thinking','Critical Thinking','aptitude'),
   ('personality','Personality','aptitude'),
-  ('security','Security','other'),
-  ('momo-dsa','MoMo: DSA','momo'),
-  ('momo-database','MoMo: Database','momo'),
-  ('momo-os','MoMo: Operating System','momo'),
-  ('momo-network','MoMo: Network and HTTP','momo'),
-  ('momo-java','MoMo: Java and OOP','momo');
+  ('security','Security','other');

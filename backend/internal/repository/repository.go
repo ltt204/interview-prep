@@ -58,16 +58,27 @@ func (r *Repo) Topics() ([]model.Topic, error) {
 		FROM topics t ORDER BY t.rowid`)
 }
 
+// NoteQuestions returns the practice questions a note teaches.
+func (r *Repo) NoteQuestions(note string) ([]model.Question, error) {
+	return query(r.db, scanQuestion, selectQuestions+`
+		WHERE pool = 'practice' AND id IN (SELECT question_id FROM question_notes WHERE note_id = ?1)`, note)
+}
+
+func scanQuestion(rs *sql.Rows, q *model.Question) error {
+	var opts string
+	if err := rs.Scan(&q.ID, &q.Topic, &q.Difficulty, &q.Context, &q.Text, &opts, &q.Answer, &q.Explanation, &q.FixedOrder); err != nil {
+		return err
+	}
+	return json.Unmarshal([]byte(opts), &q.Options)
+}
+
+const selectQuestions = `SELECT id, topic_id, difficulty, context, text, options, answer, explanation, fixed_order
+		FROM questions`
+
 // Questions returns a pool, optionally narrowed by topic and difficulty (empty means any).
 func (r *Repo) Questions(pool, topic, difficulty string) ([]model.Question, error) {
-	return query(r.db, func(rs *sql.Rows, q *model.Question) error {
-		var opts string
-		if err := rs.Scan(&q.ID, &q.Topic, &q.Difficulty, &q.Context, &q.Text, &opts, &q.Answer, &q.Explanation, &q.FixedOrder); err != nil {
-			return err
-		}
-		return json.Unmarshal([]byte(opts), &q.Options)
-	}, `SELECT id, topic_id, difficulty, context, text, options, answer, explanation, fixed_order
-		FROM questions WHERE pool = ?1 AND (?2 = '' OR topic_id = ?2) AND (?3 = '' OR difficulty = ?3)`,
+	return query(r.db, scanQuestion, selectQuestions+`
+		WHERE pool = ?1 AND (?2 = '' OR topic_id = ?2) AND (?3 = '' OR difficulty = ?3)`,
 		pool, topic, difficulty)
 }
 
@@ -80,8 +91,11 @@ func (r *Repo) Personality() ([]model.PersonalityItem, error) {
 
 func (r *Repo) Notes(topic string) ([]model.Note, error) {
 	return query(r.db, func(rs *sql.Rows, n *model.Note) error {
-		return rs.Scan(&n.ID, &n.Topic, &n.Title, &n.HTML)
-	}, `SELECT id, topic_id, title, html FROM notes WHERE ?1 = '' OR topic_id = ?1 ORDER BY sort`, topic)
+		return rs.Scan(&n.ID, &n.Topic, &n.Title, &n.HTML, &n.QuestionCount)
+	}, `SELECT id, topic_id, title, html,
+		(SELECT COUNT(*) FROM question_notes qn JOIN questions q ON q.id = qn.question_id
+			WHERE qn.note_id = notes.id AND q.pool = 'practice')
+		FROM notes WHERE ?1 = '' OR topic_id = ?1 ORDER BY sort`, topic)
 }
 
 func (r *Repo) Stats() ([]model.Stat, error) {
@@ -137,9 +151,20 @@ func (r *Repo) Import(d model.Data) error {
 		if err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`INSERT INTO questions (topic_id, pool, difficulty, context, text, options, answer, explanation, fixed_order)
+		res, err := tx.Exec(`INSERT INTO questions (topic_id, pool, difficulty, context, text, options, answer, explanation, fixed_order)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-			q.Topic, q.Pool, q.Difficulty, q.Context, q.Text, string(opts), q.Answer, q.Explanation, q.FixedOrder); err != nil {
+			q.Topic, q.Pool, q.Difficulty, q.Context, q.Text, string(opts), q.Answer, q.Explanation, q.FixedOrder)
+		if err != nil {
+			return err
+		}
+		if q.Note == "" {
+			continue
+		}
+		id, err := res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`INSERT INTO question_notes (question_id, note_id) VALUES (?, ?)`, id, q.Note); err != nil {
 			return err
 		}
 	}

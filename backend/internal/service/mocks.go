@@ -30,10 +30,10 @@ var mockDefs = []mockDef{
 		abstract(25, 12),
 	}},
 	{"momo-technical", "MoMo SWE technical (guessed format)", []sectionDef{
-		practice("DSA and complexity", "momo-dsa", 10, 12),
-		practice("Database and SQL", "momo-database", 6, 5),
-		practice("Operating system", "momo-os", 5, 4),
-		practice("Network and HTTP", "momo-network", 5, 4),
+		practice("DSA and complexity", "dsa", 10, 12),
+		practice("Database and SQL", "database", 6, 5),
+		practice("Operating system", "operating-system", 5, 4),
+		practice("Network and HTTP", "networking", 5, 4),
 	}},
 	{"technical", "Technical", []sectionDef{
 		{"Technical", "questions", 25, 10, func(s *Service) ([]any, error) {

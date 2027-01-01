@@ -33,6 +33,9 @@ func New(s *service.Service, static string) http.Handler {
 	get("/api/questions", func(r *http.Request) (any, error) {
 		q := r.URL.Query()
 		n, _ := strconv.Atoi(q.Get("n")) // 0 on error, which the service rejects
+		if note := q.Get("note"); note != "" {
+			return s.NoteQuestions(note, n)
+		}
 		return s.Questions(q.Get("topic"), n, q.Get("difficulty"))
 	})
 	get("/api/notes", func(r *http.Request) (any, error) { return s.Notes(r.URL.Query().Get("topic")) })

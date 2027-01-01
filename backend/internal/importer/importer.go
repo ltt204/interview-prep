@@ -26,14 +26,15 @@ type item struct {
 	Key   int      `json:"key"`
 	// optional, "normal" or "hard"
 	Difficulty string `json:"difficulty"`
+	Note       string `json:"note"`
 }
 
 // Categories whose topic needs no seed entry.
 var fixedTopics = map[string]string{
 	"numerical": "numerical", "verbal": "verbal", "critical": "critical-thinking",
 	"abstract": "abstract", "personality": "personality",
-	"momo_dsa": "momo-dsa", "momo_java": "momo-java", "momo_db": "momo-database",
-	"momo_os": "momo-os", "momo_net": "momo-network",
+	"momo_dsa": "dsa", "momo_java": "java", "momo_db": "database",
+	"momo_os": "operating-system", "momo_net": "networking",
 }
 
 func readJSON(path string, v any) error {
@@ -129,7 +130,7 @@ func Load(source string) (model.Data, error) {
 				}
 				d.Questions = append(d.Questions, model.Question{
 					Topic: topic, Pool: pool.name, Difficulty: difficulty, Context: it.Ctx, Text: it.Text,
-					Options: it.Opts, Answer: it.Ans, Explanation: it.Why, FixedOrder: it.Fixed,
+					Options: it.Opts, Answer: it.Ans, Explanation: it.Why, FixedOrder: it.Fixed, Note: it.Note,
 				})
 				if it.Text != "" {
 					add(byText, it.Text, topic)
